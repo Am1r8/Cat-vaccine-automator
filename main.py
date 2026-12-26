@@ -1,15 +1,21 @@
 # Importing Modules
 import os
+import sys
 from bs4 import BeautifulSoup
 from time import sleep
-from selenium.webdriver.chrome.options import Options  
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
-from webdriver_manager.chrome import ChromeDriverManager
 import smtplib
 from fl import keep_alive
 
-keep_alive()
+settings = ['GMAIL_ADDRESS', 'GMAIL_APP_PASSWORD', 'EMAIL_TO', 'CAT_NAME']
+missing = [name for name in settings if not os.environ.get(name)]
+if missing:
+    sys.exit('Set these first: ' + ', '.join(missing) + '. The README says what they are.')
+
+# Only for hosts that need a web page to ping. It opens port 9090 to the network.
+if os.environ.get('KEEP_ALIVE') == '1':
+    keep_alive()
 
 chrome_options = Options()
 chrome_options.add_argument('--no-sandbox')
@@ -19,15 +25,12 @@ chrome_options.add_argument("--headless")
 browser = webdriver.Chrome(options=chrome_options)
 
 
-ps = os.environ['ps']
-email = os.environ['email']
-
-gmail_user = email
-gmail_password = ps
+gmail_user = os.environ['GMAIL_ADDRESS']
+gmail_password = os.environ['GMAIL_APP_PASSWORD']
 
 sent_from = gmail_user
-to = 'Your destination email'
-subject = '{your cat name} Vaccine is available'
+to = os.environ['EMAIL_TO']
+subject = os.environ['CAT_NAME'] + ' Vaccine is available'
 body = 'Vaccine is available be fast and reserve it'
 
 email_text = """\
