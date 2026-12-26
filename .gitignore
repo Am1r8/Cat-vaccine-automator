@@ -1,1 +1,4 @@
 /script.py
+__pycache__/
+.env
+env/
